@@ -144,9 +144,12 @@ export default function ResultsPage() {
               ? 'Need full CUI protection or Level 2 compliance?'
               : 'Ready to fix these gaps and get certified?'}
           </p>
-          <button className="px-8 py-3.5 bg-amber-500 hover:bg-amber-400 text-black text-sm font-semibold rounded-xl transition-colors">
+          <a
+            href="/pricing"
+            className="inline-block px-8 py-3.5 bg-amber-500 hover:bg-amber-400 text-black text-sm font-semibold rounded-xl transition-colors"
+          >
             {isLevel1 ? 'Upgrade to Full CMMC Assessment' : 'Start Full CMMC Assessment'}
-          </button>
+          </a>
         </div>
 
       </div>
