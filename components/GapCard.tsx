@@ -35,7 +35,7 @@ export default function GapCard({ gap, index }: GapCardProps) {
         ))}
       </div>
       <p className="text-xs text-gray-400 mt-3">
-        Impact: -{gap.pointsLost} SPRS point{gap.pointsLost !== 1 ? 's' : ''}
+        Impact: {gap.pointsLost} practice{gap.pointsLost !== 1 ? 's' : ''} at risk
       </p>
     </div>
   )

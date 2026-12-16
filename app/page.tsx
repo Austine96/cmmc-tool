@@ -1,105 +1,227 @@
 import Link from 'next/link'
 
+const circumference = 2 * Math.PI * 54 // 339.3
+
+function ScoreMockup() {
+  const score = 72
+  const fill = (score / 110) * circumference // 222.1
+
+  return (
+    <div className="bg-slate-800 border border-slate-700 rounded-2xl p-7 shadow-2xl">
+      <div className="flex items-center gap-2 mb-6">
+        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+        <span className="text-slate-500 text-xs">Sample assessment result</span>
+      </div>
+
+      <div className="flex items-center gap-6 mb-7">
+        <div className="relative shrink-0">
+          <svg width="120" height="120" viewBox="0 0 120 120" className="-rotate-90">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="#334155" strokeWidth="9" />
+            <circle
+              cx="60" cy="60" r="54" fill="none"
+              stroke="#F59E0B" strokeWidth="9"
+              strokeDasharray={`${fill} ${circumference}`}
+              strokeLinecap="round"
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className="text-3xl font-bold text-white leading-none">72</span>
+            <span className="text-slate-400 text-xs mt-0.5">/110</span>
+          </div>
+        </div>
+        <div>
+          <span className="text-amber-400 font-semibold text-sm">High Risk</span>
+          <p className="text-slate-300 text-sm mt-1">38 pts below threshold</p>
+          <p className="text-slate-500 text-xs mt-2">Not eligible for C3PAO audit</p>
+        </div>
+      </div>
+
+      <p className="text-slate-600 text-xs font-medium mb-3">Critical gaps</p>
+      <div className="space-y-2">
+        {[
+          { domain: 'Identity & Auth', issue: 'MFA not enforced', pts: -22 },
+          { domain: 'Config Management', issue: 'Patches 60+ days old', pts: -16 },
+          { domain: 'System Integrity', issue: 'No endpoint protection', pts: -7 },
+        ].map(gap => (
+          <div key={gap.issue} className="flex items-center justify-between bg-slate-900/60 rounded-lg px-4 py-3">
+            <div>
+              <p className="text-xs text-slate-500">{gap.domain}</p>
+              <p className="text-sm text-slate-200">{gap.issue}</p>
+            </div>
+            <span className="text-red-400 text-sm font-semibold tabular-nums">{gap.pts}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const checkIcon = (
+  <svg className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+  </svg>
+)
+
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-slate-900 text-slate-100">
+
       {/* Nav */}
-      <nav className="border-b border-gray-100 px-6 py-4 flex justify-between items-center max-w-6xl mx-auto">
-        <span className="font-bold text-gray-900 text-lg">CMMCReady</span>
-        <Link
-          href="/assessment"
-          className="text-sm font-medium text-blue-600 hover:text-blue-700"
-        >
-          Free Assessment →
-        </Link>
+      <nav className="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-sm border-b border-slate-800">
+        <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+          <span className="font-bold text-white text-xl tracking-tight">CMMCReady</span>
+          <Link
+            href="/assessment"
+            className="bg-amber-500 hover:bg-amber-400 text-black text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors"
+          >
+            Get My Free Score
+          </Link>
+        </div>
       </nav>
 
       {/* Hero */}
-      <section className="max-w-3xl mx-auto px-6 pt-20 pb-16 text-center">
-        <div className="inline-block bg-blue-50 text-blue-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-6">
-          For Defense Contractors Under 50 Employees
-        </div>
-        <h1 className="text-5xl font-black text-gray-900 leading-tight mb-6">
-          Know your CMMC score<br />in 4 minutes. Fix it fast.
-        </h1>
-        <p className="text-xl text-gray-500 mb-10 leading-relaxed">
-          120,000+ small defense contractors need CMMC Level 2 certification.
-          Consultants charge $30K–$150K to do it. We do it for a fraction of the cost —
-          with AI that generates every document you need.
-        </p>
-        <Link
-          href="/assessment"
-          className="inline-block px-10 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg rounded-xl transition-colors"
-        >
-          Get Your Free SPRS Score
-        </Link>
-        <p className="text-sm text-gray-400 mt-4">13 questions · No account required · Takes 4 minutes</p>
-      </section>
-
-      {/* Social proof strip */}
-      <section className="bg-gray-50 border-y border-gray-100 py-8">
-        <div className="max-w-4xl mx-auto px-6 grid grid-cols-3 gap-6 text-center">
+      <section className="bg-slate-950 border-b border-slate-800">
+        <div className="max-w-6xl mx-auto px-6 py-24 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <div>
-            <p className="text-3xl font-black text-gray-900">120K+</p>
-            <p className="text-sm text-gray-500 mt-1">Defense contractors mandated by DoD</p>
+            <h1 className="text-5xl lg:text-6xl font-bold text-white leading-[1.05] tracking-tight mb-6">
+              What&apos;s your<br />SPRS score?
+            </h1>
+            <p className="text-slate-400 text-xl leading-relaxed mb-10 max-w-lg">
+              Every defense contractor has one. Most have never seen it.
+              If yours is low, your next DoD contract review will tell you — the hard way.
+            </p>
+            <Link
+              href="/assessment"
+              className="inline-block bg-amber-500 hover:bg-amber-400 text-black font-bold text-lg px-10 py-4 rounded-xl transition-colors"
+            >
+              Get My Free Score
+            </Link>
+            <p className="text-slate-600 text-sm mt-4">13 questions · 4 minutes · No account required</p>
           </div>
-          <div>
-            <p className="text-3xl font-black text-gray-900">$30K–$150K</p>
-            <p className="text-sm text-gray-500 mt-1">What consultants charge to do this</p>
-          </div>
-          <div>
-            <p className="text-3xl font-black text-gray-900">110</p>
-            <p className="text-sm text-gray-500 mt-1">Practices across 14 security domains</p>
-          </div>
+          <ScoreMockup />
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="max-w-4xl mx-auto px-6 py-20">
-        <h2 className="text-3xl font-bold text-gray-900 text-center mb-14">How it works</h2>
-        <div className="grid md:grid-cols-3 gap-8">
+      {/* Stats */}
+      <section className="border-b border-slate-800">
+        <div className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-3 gap-8">
           {[
-            {
-              step: '01',
-              title: 'Take the free assessment',
-              desc: '13 plain-English questions cover all 14 CMMC domains. See your SPRS score and every gap — instantly.',
-            },
-            {
-              step: '02',
-              title: 'AI generates your documents',
-              desc: 'Upload existing documents or start from zero. AI generates your SSP, POA&M, and all 14 required policies.',
-            },
-            {
-              step: '03',
-              title: 'Get certified',
-              desc: 'Fix gaps using step-by-step technical guides. Track evidence. When you hit 110, book your C3PAO audit.',
-            },
-          ].map(item => (
-            <div key={item.step} className="bg-gray-50 rounded-2xl p-7">
-              <span className="text-5xl font-black text-blue-100">{item.step}</span>
-              <h3 className="font-bold text-gray-900 text-lg mt-3 mb-2">{item.title}</h3>
-              <p className="text-gray-500 text-sm leading-relaxed">{item.desc}</p>
+            { n: '120,000+', label: 'defense contractors mandated by the DoD' },
+            { n: '$30K–$150K', label: 'what consultants charge to do this manually' },
+            { n: 'Level 1 & 2', label: 'CMMC levels covered — from basic to full certification' },
+          ].map(s => (
+            <div key={s.n}>
+              <p className="text-3xl font-bold text-white mb-1">{s.n}</p>
+              <p className="text-slate-500 text-sm leading-snug">{s.label}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="bg-blue-900 py-16 px-6 text-center">
-        <h2 className="text-3xl font-bold text-white mb-4">Start with a free SPRS score check</h2>
-        <p className="text-blue-200 mb-8 max-w-lg mx-auto">
-          Most defense contractors have no idea what their SPRS score is. Find out in 4 minutes — before your next contract review.
-        </p>
-        <Link
-          href="/assessment"
-          className="inline-block px-10 py-4 bg-white hover:bg-blue-50 text-blue-900 font-bold text-lg rounded-xl transition-colors"
-        >
-          Take the Free Assessment
-        </Link>
+      {/* How it works */}
+      <section className="border-b border-slate-800">
+        <div className="max-w-6xl mx-auto px-6 py-20">
+          <h2 className="text-3xl font-bold text-white mb-14">How it works</h2>
+          <div className="space-y-12">
+            {[
+              {
+                n: '1',
+                title: 'Take the free assessment',
+                body: 'Plain-English questions that identify your CMMC level, calculate your SPRS score, and map every gap across your required practices. No security expertise needed. Takes 4 minutes.',
+              },
+              {
+                n: '2',
+                title: 'See exactly where you stand',
+                body: 'AI maps your answers to every required CMMC practice — Level 1 or Level 2. You get your SPRS score, risk level, and a prioritized list of what to fix first.',
+              },
+              {
+                n: '3',
+                title: 'Get every document you need',
+                body: 'AI generates your required policies, System Security Plan, Plan of Action & Milestones, and evidence package — what consultants charge $30K–$150K to produce.',
+              },
+            ].map(step => (
+              <div key={step.n} className="flex gap-8 items-start">
+                <span className="text-6xl font-bold text-slate-800 leading-none shrink-0 select-none w-10 mt-1">
+                  {step.n}
+                </span>
+                <div>
+                  <h3 className="text-white font-semibold text-xl mb-2">{step.title}</h3>
+                  <p className="text-slate-400 leading-relaxed max-w-xl">{step.body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
-      <footer className="text-center py-8 text-xs text-gray-400">
-        © {new Date().getFullYear()} CMMCReady · Not affiliated with CMMC-AB or the DoD
+      {/* What you get */}
+      <section className="border-b border-slate-800 bg-slate-950">
+        <div className="max-w-6xl mx-auto px-6 py-20">
+          <h2 className="text-3xl font-bold text-white mb-3">Everything you need to get compliant</h2>
+          <p className="text-slate-400 mb-12 max-w-lg">
+            Whether you need Level 1 self-attestation or full Level 2 C3PAO certification, CMMCReady generates everything required.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              {
+                name: 'System Security Plan (SSP)',
+                desc: 'Auto-built from your answers. Worth $10K–$30K from a consultant.',
+              },
+              {
+                name: 'Plan of Action & Milestones',
+                desc: 'Every gap logged with recommended fix dates. Updates as you close gaps.',
+              },
+              {
+                name: '14 required policy documents',
+                desc: 'One per control family, pre-filled with your company details. Ready to sign.',
+              },
+              {
+                name: 'Evidence tracker',
+                desc: 'Per-practice upload slots. One-click export of your complete evidence package.',
+              },
+              {
+                name: 'Audit readiness score',
+                desc: "Live 0–110 score. When you hit 110, you're ready to book your C3PAO audit.",
+              },
+              {
+                name: 'AI remediation guides',
+                desc: 'Plain-English technical steps for each gap, specific to your environment.',
+              },
+            ].map(item => (
+              <div key={item.name} className="bg-slate-800/40 border border-slate-700/50 rounded-xl p-6">
+                <div className="flex items-start gap-3">
+                  {checkIcon}
+                  <div>
+                    <p className="text-white font-semibold text-sm mb-1">{item.name}</p>
+                    <p className="text-slate-500 text-sm leading-relaxed">{item.desc}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="bg-slate-950">
+        <div className="max-w-2xl mx-auto px-6 py-24 text-center">
+          <h2 className="text-4xl font-bold text-white mb-5">Start with your free score</h2>
+          <p className="text-slate-400 text-lg mb-10 leading-relaxed">
+            Most defense contractors have no idea what their SPRS score is.
+            Find out in 4 minutes — before your next contract review forces you to.
+          </p>
+          <Link
+            href="/assessment"
+            className="inline-block bg-amber-500 hover:bg-amber-400 text-black font-bold text-lg px-12 py-4 rounded-xl transition-colors"
+          >
+            Get My Free Score
+          </Link>
+          <p className="text-slate-700 text-sm mt-5">No account required · 13 questions · Takes 4 minutes</p>
+        </div>
+      </section>
+
+      <footer className="border-t border-slate-800 py-8 text-center text-sm text-slate-700">
+        © 2025 CMMCReady · Not affiliated with CMMC-AB or the Department of Defense
       </footer>
     </main>
   )

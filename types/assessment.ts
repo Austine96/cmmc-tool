@@ -1,5 +1,7 @@
 export type Answer = 'yes' | 'partial' | 'no' | null
 
+export type ContractType = 'fci' | 'cui'
+
 export interface Question {
   id: number
   text: string
@@ -31,7 +33,10 @@ export interface DomainScore {
 }
 
 export interface AssessmentResult {
-  sprsScore: number
+  level: 1 | 2
+  contractType: ContractType
+  sprsScore: number       // Level 2: SPRS 0–110; Level 1: practices met 0–17
+  maxScore: number        // Level 2: 110; Level 1: 17
   practicesAtRisk: number
   criticalGaps: Gap[]
   domainScores: DomainScore[]

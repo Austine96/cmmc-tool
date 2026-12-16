@@ -1,6 +1,116 @@
 import type { Question } from '@/types/assessment'
 
-export const questions: Question[] = [
+// CMMC Level 1 — 17 practices (FCI contractors, FAR 52.204-21)
+// IDs 101–108 to avoid collisions with Level 2
+export const level1Questions: Question[] = [
+  {
+    id: 101,
+    text: "Can only authorized employees and devices access your company's work systems?",
+    subtext: "This means you control who can log in, what they can do, and which outside networks can connect. Unauthorized access should be blocked by default.",
+    domains: ["Access Control"],
+    practiceCount: 4,
+    pointValue: 4,
+    options: [
+      { label: "Yes — access is restricted and controlled", value: "yes", pointsLost: 0 },
+      { label: "Partially — some controls exist", value: "partial", pointsLost: 2 },
+      { label: "No — access is not formally restricted", value: "no", pointsLost: 4 }
+    ]
+  },
+  {
+    id: 102,
+    text: "Does every person who accesses your work systems have their own unique login account?",
+    subtext: "Shared logins like a 'company' account don't count. Each employee must have their own username so you can track who did what.",
+    domains: ["Identification & Authentication"],
+    practiceCount: 2,
+    pointValue: 2,
+    options: [
+      { label: "Yes — everyone has a personal account", value: "yes", pointsLost: 0 },
+      { label: "Some people share accounts", value: "partial", pointsLost: 1 },
+      { label: "No — we use shared logins", value: "no", pointsLost: 2 }
+    ]
+  },
+  {
+    id: 103,
+    text: "When you retire or dispose of computers, hard drives, or USB drives, do you wipe or physically destroy them?",
+    subtext: "Simply deleting files doesn't remove data. Wiping tools (like DBAN) or physical shredding ensures FCI can't be recovered from discarded hardware.",
+    domains: ["Media Protection"],
+    practiceCount: 1,
+    pointValue: 1,
+    options: [
+      { label: "Yes — we wipe or destroy all media before disposal", value: "yes", pointsLost: 0 },
+      { label: "Sometimes — no consistent process", value: "partial", pointsLost: 1 },
+      { label: "No — we just delete files or donate as-is", value: "no", pointsLost: 1 }
+    ]
+  },
+  {
+    id: 104,
+    text: "Is physical access to your office and equipment restricted — are visitors escorted and do you log who enters?",
+    subtext: "This covers locking server rooms or storage areas, requiring visitors to sign in and be accompanied, and tracking badge or key access.",
+    domains: ["Physical Protection"],
+    practiceCount: 4,
+    pointValue: 4,
+    options: [
+      { label: "Yes — restricted access, visitor escort, and access logs", value: "yes", pointsLost: 0 },
+      { label: "Partially — some controls but not all", value: "partial", pointsLost: 2 },
+      { label: "No — anyone can access our work areas", value: "no", pointsLost: 4 }
+    ]
+  },
+  {
+    id: 105,
+    text: "Do you monitor your network traffic and separate your internal systems from any public-facing websites or services?",
+    subtext: "Your internal work network should be isolated from your public website. Monitoring catches unusual traffic that could signal an intrusion.",
+    domains: ["System & Communications Protection"],
+    practiceCount: 2,
+    pointValue: 2,
+    options: [
+      { label: "Yes — network is monitored and segmented", value: "yes", pointsLost: 0 },
+      { label: "Partially — some monitoring, no segmentation (or vice versa)", value: "partial", pointsLost: 1 },
+      { label: "No — no monitoring or separation", value: "no", pointsLost: 2 }
+    ]
+  },
+  {
+    id: 106,
+    text: "Do you apply security patches and updates to your computers and software regularly?",
+    subtext: "Security flaws get discovered and fixed regularly. Applying those fixes within 30 days is required. Without them, attackers can exploit known vulnerabilities.",
+    domains: ["System & Information Integrity"],
+    practiceCount: 1,
+    pointValue: 1,
+    options: [
+      { label: "Yes — patches applied within 30 days", value: "yes", pointsLost: 0 },
+      { label: "Sometimes — no consistent schedule", value: "partial", pointsLost: 1 },
+      { label: "No — updates happen sporadically or not at all", value: "no", pointsLost: 1 }
+    ]
+  },
+  {
+    id: 107,
+    text: "Do you have antivirus or malware protection installed and kept up to date on all computers?",
+    subtext: "Tools like Microsoft Defender, CrowdStrike, or similar. They must be running and receiving regular definition updates — not just installed and forgotten.",
+    domains: ["System & Information Integrity"],
+    practiceCount: 2,
+    pointValue: 2,
+    options: [
+      { label: "Yes — installed, active, and auto-updating on all devices", value: "yes", pointsLost: 0 },
+      { label: "On some devices, or updates are manual", value: "partial", pointsLost: 1 },
+      { label: "No antivirus protection", value: "no", pointsLost: 2 }
+    ]
+  },
+  {
+    id: 108,
+    text: "Do you perform regular scans of your systems to check for malware or security threats?",
+    subtext: "Scheduled scans (weekly or more) check your systems even when no threat is obvious. Real-time scanning checks files as they're opened or downloaded.",
+    domains: ["System & Information Integrity"],
+    practiceCount: 1,
+    pointValue: 1,
+    options: [
+      { label: "Yes — scheduled and real-time scanning enabled", value: "yes", pointsLost: 0 },
+      { label: "Occasionally, but not on a schedule", value: "partial", pointsLost: 1 },
+      { label: "No regular scanning", value: "no", pointsLost: 1 }
+    ]
+  },
+]
+
+// CMMC Level 2 — 110 SPRS points (CUI contractors, DFARS 252.204-7012)
+export const level2Questions: Question[] = [
   {
     id: 1,
     text: "Does every person at your company use their own unique login with two-factor authentication (MFA) to access work systems?",
@@ -171,3 +281,6 @@ export const questions: Question[] = [
     ]
   }
 ]
+
+// Keep backward-compatible default export (Level 2)
+export const questions = level2Questions
