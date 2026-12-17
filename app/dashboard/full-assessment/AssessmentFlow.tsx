@@ -87,8 +87,8 @@ export default function AssessmentFlow({ domains, totalPoints, initialResponses,
 
       if (uploadError) throw uploadError
 
-      const { data } = supabase.storage.from('evidence').getPublicUrl(path)
-      const evidenceUrl = data.publicUrl
+      // Store the storage path, not a public URL — we generate signed URLs on demand
+      const evidenceUrl = path
 
       const existing = responses[practiceId]
       const updated: Response = {
@@ -259,14 +259,18 @@ export default function AssessmentFlow({ domains, totalPoints, initialResponses,
                                   <svg className="w-4 h-4 text-green-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                   </svg>
-                                  <a
-                                    href={response.evidenceUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-xs text-slate-400 hover:text-slate-200 underline underline-offset-2 truncate max-w-xs"
+                                  <button
+                                    onClick={async () => {
+                                      const supabase = createClient()
+                                      const { data } = await supabase.storage
+                                        .from('evidence')
+                                        .createSignedUrl(response.evidenceUrl!, 60)
+                                      if (data?.signedUrl) window.open(data.signedUrl, '_blank')
+                                    }}
+                                    className="text-xs text-slate-400 hover:text-slate-200 underline underline-offset-2"
                                   >
-                                    Evidence uploaded
-                                  </a>
+                                    View evidence
+                                  </button>
                                   <button
                                     onClick={() => triggerUpload(practice.id)}
                                     className="text-xs text-slate-600 hover:text-slate-400 transition-colors ml-1"
