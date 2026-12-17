@@ -90,7 +90,7 @@ export default async function DashboardPage() {
   const isLevel2 = typedProfile.plan.startsWith('level2')
 
   const tools = [
-    { name: 'System Security Plan (SSP)', description: 'Your AI-generated SSP based on your assessment gaps.' },
+    { name: 'System Security Plan (SSP)', description: 'Your AI-generated SSP based on your assessment gaps.', href: '/dashboard/ssp', cta: 'Open SSP' },
     { name: 'POA&M', description: 'Plan of Action & Milestones for every gap found.', level2Only: true },
     { name: 'Policy Documents', description: 'All 14 required NIST 800-171 policies, pre-drafted.' },
     { name: 'Evidence Tracker', description: 'Track artifacts and screenshots for each control.' },
@@ -251,9 +251,18 @@ export default async function DashboardPage() {
                 >
                   <h3 className="font-semibold text-white mb-1">{tool.name}</h3>
                   <p className="text-slate-400 text-sm mb-4">{tool.description}</p>
-                  <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-slate-700 text-slate-400 border border-slate-600">
-                    Coming soon — generating your documents
-                  </span>
+                  {tool.href ? (
+                    <a
+                      href={tool.href}
+                      className="inline-block text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black transition-colors"
+                    >
+                      {tool.cta}
+                    </a>
+                  ) : (
+                    <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-slate-700 text-slate-400 border border-slate-600">
+                      Coming soon
+                    </span>
+                  )}
                 </div>
               )
             })}
