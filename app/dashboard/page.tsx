@@ -41,6 +41,7 @@ interface Profile {
   plan: string
   status: string
   stripe_subscription_id: string
+  company_name: string | null
 }
 
 interface Assessment {
@@ -63,13 +64,17 @@ export default async function DashboardPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('plan, status, stripe_subscription_id')
+    .select('plan, status, stripe_subscription_id, company_name')
     .eq('user_id', user.id)
     .maybeSingle()
 
   const typedProfile = profile as Profile | null
 
-  if (!typedProfile || typedProfile.status !== 'active') {
+  if (!typedProfile || !typedProfile.company_name) {
+    redirect('/onboarding')
+  }
+
+  if (typedProfile.status !== 'active') {
     redirect('/pricing')
   }
 
