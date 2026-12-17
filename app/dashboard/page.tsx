@@ -90,10 +90,10 @@ export default async function DashboardPage() {
   const isLevel2 = typedProfile.plan.startsWith('level2')
 
   const tools = [
+    { name: 'Full CMMC Assessment', description: 'All 110 NIST 800-171 practices — answer each one, get remediation guidance, and upload evidence.', href: '/dashboard/full-assessment', cta: 'Start assessment' },
     { name: 'System Security Plan (SSP)', description: 'Your AI-generated SSP based on your assessment gaps.', href: '/dashboard/ssp', cta: 'Open SSP' },
     { name: 'POA&M', description: 'Plan of Action & Milestones for every gap found.', level2Only: true },
     { name: 'Policy Documents', description: 'All 14 required NIST 800-171 policies, pre-drafted.' },
-    { name: 'Evidence Tracker', description: 'Track artifacts and screenshots for each control.' },
   ]
 
   const riskConfig = assessment
