@@ -70,13 +70,11 @@ export default async function DashboardPage() {
 
   const typedProfile = profile as Profile | null
 
-  if (!typedProfile || !typedProfile.company_name) {
-    redirect('/onboarding')
-  }
-
-  if (typedProfile.status !== 'active') {
+  if (!typedProfile || typedProfile.status !== 'active') {
     redirect('/pricing')
   }
+
+  const needsOnboarding = !typedProfile.company_name
 
   const { data: lastAssessment } = await supabase
     .from('assessments')
@@ -120,6 +118,24 @@ export default async function DashboardPage() {
             {planLabel}
           </span>
         </div>
+
+        {/* Setup prompt */}
+        {needsOnboarding && (
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-5 flex items-center justify-between gap-4">
+            <div>
+              <p className="text-amber-400 font-semibold text-sm">Complete your setup</p>
+              <p className="text-slate-400 text-sm mt-0.5">
+                Add your company details so we can generate your compliance documents.
+              </p>
+            </div>
+            <a
+              href="/onboarding"
+              className="shrink-0 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-black text-sm font-semibold rounded-xl transition-colors"
+            >
+              Set up now
+            </a>
+          </div>
+        )}
 
         {/* Assessment summary */}
         {assessment && riskConfig ? (
