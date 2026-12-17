@@ -8,8 +8,8 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "CMMCReady — Know your SPRS score. Fix it fast.",
-  description: "Free CMMC compliance assessment for defense contractors. Find your SPRS score in 4 minutes. AI generates your SSP, POA&M, and all 14 required policies.",
+  title: "CMMCReady — Know your estimated SPRS score. Fix it fast.",
+  description: "Free CMMC compliance assessment for defense contractors. Estimate your SPRS score in 4 minutes. AI generates your SSP, POA&M, and all 14 required policies.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -37,7 +37,7 @@ export default function ScoreGauge({ score, maxScore, level, riskLevel }: ScoreG
 
   return (
     <div className={`rounded-2xl border ${colors.bg} ${colors.border} p-8 text-center`}>
-      <p className="text-sm font-medium text-slate-400 mb-2">SPRS Score</p>
+      <p className="text-sm font-medium text-slate-400 mb-2">Estimated SPRS Score</p>
       <p className={`text-7xl font-black ${colors.text} leading-none mb-1`}>{score}</p>
       <p className="text-slate-500 text-sm mb-4">out of {maxScore} possible points</p>
       <span className={`inline-block text-xs font-semibold px-3 py-1 rounded-full border ${colors.text} ${colors.bg} ${colors.border}`}>
@@ -45,7 +45,7 @@ export default function ScoreGauge({ score, maxScore, level, riskLevel }: ScoreG
       </span>
       {score < 0 && (
         <p className="mt-4 text-sm text-red-400">
-          A negative SPRS score puts your contracts at immediate risk.
+          A negative estimated SPRS score puts your contracts at immediate risk.
         </p>
       )}
       {score >= 0 && score < 70 && (
@@ -53,6 +53,9 @@ export default function ScoreGauge({ score, maxScore, level, riskLevel }: ScoreG
           Scores below 70 are a red flag during DoD contract reviews.
         </p>
       )}
+      <p className="mt-4 text-xs text-slate-600">
+        Self-assessment estimate based on your answers. Your official score is submitted to the DoD SPRS portal by a senior company official.
+      </p>
     </div>
   )
 }

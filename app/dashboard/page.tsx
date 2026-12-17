@@ -142,7 +142,7 @@ export default async function DashboardPage() {
           <div className="bg-slate-800 border border-slate-700 rounded-2xl p-6 space-y-6">
             <div className="flex items-start justify-between">
               <div>
-                <h2 className="font-semibold text-slate-200">SPRS Score</h2>
+                <h2 className="font-semibold text-slate-200">Estimated SPRS Score</h2>
                 <p className="text-slate-500 text-xs mt-0.5">
                   Last assessed {new Date(assessment.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                 </p>
@@ -199,7 +199,7 @@ export default async function DashboardPage() {
                 <p className="text-2xl font-bold text-white">{pointsAway}</p>
                 <p className="text-slate-400 text-sm mt-0.5">Points needed</p>
                 <p className="text-slate-600 text-xs mt-1">
-                  {pointsAway === 0 ? 'Ready for C3PAO audit' : 'To reach a perfect 110 SPRS score'}
+                  {pointsAway === 0 ? 'Ready for C3PAO audit' : 'To reach a perfect estimated SPRS score'}
                 </p>
               </div>
             </div>
@@ -227,7 +227,7 @@ export default async function DashboardPage() {
           <div className="bg-slate-800 border border-slate-700 rounded-2xl p-6">
             <h2 className="font-semibold text-slate-200 mb-2">No assessment yet</h2>
             <p className="text-slate-400 text-sm mb-4">
-              Run your CMMC gap assessment to see your SPRS score, understand your risk level, and get a step-by-step remediation plan.
+              Run your CMMC gap assessment to see your estimated SPRS score, understand your risk level, and get a step-by-step remediation plan.
             </p>
             <a
               href="/assessment"

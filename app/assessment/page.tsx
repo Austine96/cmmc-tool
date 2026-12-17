@@ -58,7 +58,7 @@ function RoutingStep({
               </div>
               <span className="shrink-0 mt-0.5 text-xs font-bold text-slate-500 group-hover:text-amber-400 transition-colors bg-slate-900 px-2 py-1 rounded-md">Level 2</span>
             </div>
-            <p className="text-slate-500 text-xs mt-3">110 practices · SPRS score · DFARS 252.204-7012</p>
+            <p className="text-slate-500 text-xs mt-3">110 practices · Estimated SPRS score · DFARS 252.204-7012</p>
           </button>
 
           <button

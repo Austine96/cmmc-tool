@@ -89,7 +89,7 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto px-6 py-24 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <div>
             <h1 className="text-5xl lg:text-6xl font-bold text-white leading-[1.05] tracking-tight mb-6">
-              What&apos;s your<br />SPRS score?
+              What&apos;s your<br />estimated SPRS score?
             </h1>
             <p className="text-slate-400 text-xl leading-relaxed mb-10 max-w-lg">
               Every defense contractor has one. Most have never seen it.
@@ -142,12 +142,12 @@ export default function HomePage() {
               {
                 n: '1',
                 title: 'Take the free assessment',
-                body: 'Plain-English questions that identify your CMMC level, calculate your SPRS score, and map every gap across your required practices. No security expertise needed. Takes 4 minutes.',
+                body: 'Plain-English questions that identify your CMMC level, estimate your SPRS score, and map every gap across your required practices. No security expertise needed. Takes 4 minutes.',
               },
               {
                 n: '2',
                 title: 'See exactly where you stand',
-                body: 'AI maps your answers to every required CMMC practice — Level 1 or Level 2. You get your SPRS score, risk level, and a prioritized list of what to fix first.',
+                body: 'AI maps your answers to every required CMMC practice — Level 1 or Level 2. You get your estimated SPRS score, risk level, and a prioritized list of what to fix first.',
               },
               {
                 n: '3',
@@ -222,7 +222,7 @@ export default function HomePage() {
         <div className="max-w-2xl mx-auto px-6 py-24 text-center">
           <h2 className="text-4xl font-bold text-white mb-5">Start with your free score</h2>
           <p className="text-slate-400 text-lg mb-10 leading-relaxed">
-            Most defense contractors have no idea what their SPRS score is.
+            Most defense contractors have no idea what their estimated SPRS score is.
             Find out in 4 minutes — before your next contract review forces you to.
           </p>
           <Link
