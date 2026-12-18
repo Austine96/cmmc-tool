@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMMCReady — System Architecture</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:          #0f172a;
+    --surface:     #1e293b;
+    --surface-2:   #162032;
+    --border:      #2d3f55;
+    --border-soft: #1e2f42;
+    --text:        #f1f5f9;
+    --muted:       #94a3b8;
+    --dim:         #475569;
+    --amber:       #f59e0b;
+    --amber-bg:    rgba(245,158,11,0.08);
+    --amber-bd:    rgba(245,158,11,0.25);
+    --green:       #34d399;
+    --green-bg:    rgba(52,211,153,0.07);
+    --green-bd:    rgba(52,211,153,0.2);
+    --blue:        #60a5fa;
+    --blue-bg:     rgba(96,165,250,0.07);
+    --blue-bd:     rgba(96,165,250,0.2);
+    --purple:      #c084fc;
+    --purple-bg:   rgba(192,132,252,0.07);
+    --purple-bd:   rgba(192,132,252,0.2);
+    --red:         #f87171;
+    --red-bg:      rgba(248,113,113,0.07);
+    --red-bd:      rgba(248,113,113,0.2);
+    --mono: 'SF Mono','Fira Code','Fira Mono','Consolas','Liberation Mono',monospace;
+    --sans: -apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
+  }
+
+  html { font-size: 15px; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding: 2.5rem 1.25rem 5rem;
+  }
+
+  .wrap { max-width: 1160px; margin: 0 auto; }
+
+  /* ── Page header ─────────────────────────────────────────── */
+  .page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+  }
+
+  .page-header h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .page-header p {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+    max-width: 40ch;
+  }
+
+  .doc-meta {
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--dim);
+    line-height: 1.8;
+  }
+
+  /* ── Section ─────────────────────────────────────────────── */
+  .section { margin-bottom: 4rem; }
+
+  .section-heading {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--dim);
+    letter-spacing: 0.04em;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-soft);
+  }
+
+  /* ── Legend ──────────────────────────────────────────────── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .l-swatch {
+    width: 10px; height: 10px;
+    border-radius: 3px;
+    border: 1px solid;
+    flex-shrink: 0;
+  }
+
+  /* ── Flow phases ─────────────────────────────────────────── */
+  .phases { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+
+  .phase { display: grid; grid-template-columns: 100px 1fr; border-bottom: 1px solid var(--border); }
+  .phase:last-child { border-bottom: none; }
+
+  .phase-label {
+    padding: 1.25rem 0.875rem;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    background: var(--surface-2);
+  }
+
+  .phase-label .ph-name {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .phase-label .ph-desc {
+    font-size: 0.62rem;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .phase-nodes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 1.25rem 1rem;
+    background: var(--bg);
+  }
+
+  /* ── Flow nodes ──────────────────────────────────────────── */
+  .node {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0.75rem 0.875rem;
+    width: 165px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .node.external  { border-color: var(--blue-bd);   background: var(--blue-bg); }
+  .node.ai        { border-color: var(--purple-bd);  background: var(--purple-bg); }
+  .node.soon      { border-color: var(--border);     background: var(--surface-2); opacity: 0.65; }
+
+  .node .n-route {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    color: var(--amber);
+    display: block;
+    margin-bottom: 0.35rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .node.external .n-route { color: var(--blue); }
+  .node.ai .n-route       { color: var(--purple); }
+  .node.soon .n-route     { color: var(--dim); }
+
+  .node .n-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.2rem;
+    line-height: 1.3;
+  }
+
+  .node .n-desc {
+    font-size: 0.65rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .node .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+    margin-top: 0.5rem;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+
+  .badge.auth   { color: var(--green);  border-color: var(--green-bd);  background: var(--green-bg); }
+  .badge.stripe { color: var(--blue);   border-color: var(--blue-bd);   background: var(--blue-bg); }
+  .badge.svc    { color: var(--amber);  border-color: var(--amber-bd);  background: var(--amber-bg); }
+  .badge.open   { color: var(--dim);    border-color: var(--border);    background: transparent; }
+  .badge.ai     { color: var(--purple); border-color: var(--purple-bd); background: var(--purple-bg); }
+
+  /* Arrow connector */
+  .arrow {
+    color: var(--dim);
+    font-size: 0.85rem;
+    padding: 0 0.4rem;
+    flex-shrink: 0;
+    align-self: center;
+    line-height: 1;
+    padding-top: 0.75rem; /* nudge to align with node midpoint */
+  }
+
+  /* ── Security stack ──────────────────────────────────────── */
+  .sec-stack {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .sec-layer {
+    display: grid;
+    grid-template-columns: 148px 1fr;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sec-layer:last-child { border-bottom: none; }
+
+  .sec-label {
+    padding: 1.25rem 1rem;
+    border-right: 3px solid;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+  }
+
+  .sec-label .sl-name {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .sec-label .sl-sub {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    color: var(--dim);
+  }
+
+  .sec-items {
+    padding: 1.25rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: flex-start;
+    background: var(--bg);
+  }
+
+  .sec-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 0.875rem;
+    flex: 1;
+    min-width: 190px;
+    max-width: 340px;
+  }
+
+  .sec-item .si-title {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+  }
+
+  .sec-item .si-code {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    color: var(--muted);
+    line-height: 1.65;
+    white-space: pre-wrap;
+  }
+
+  /* Layer accent colors */
+  .layer-edge     .sec-label { border-color: var(--blue);   background: var(--blue-bg); }
+  .layer-api      .sec-label { border-color: var(--amber);  background: var(--amber-bg); }
+  .layer-db       .sec-label { border-color: var(--green);  background: var(--green-bg); }
+  .layer-storage  .sec-label { border-color: var(--purple); background: var(--purple-bg); }
+  .layer-external .sec-label { border-color: var(--red);    background: var(--red-bg); }
+
+  /* ── Schema table ────────────────────────────────────────── */
+  .schema-wrap {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.72rem;
+  }
+
+  thead th {
+    text-align: left;
+    padding: 0.65rem 1rem;
+    color: var(--dim);
+    font-weight: 500;
+    font-size: 0.65rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border-soft);
+    vertical-align: top;
+    color: var(--muted);
+    font-size: 0.68rem;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--surface); }
+
+  .t-name   { font-family: var(--mono); color: var(--amber);  font-size: 0.68rem; }
+  .t-cols   { font-family: var(--mono); color: var(--muted);  font-size: 0.62rem; line-height: 1.7; }
+  .t-policy { font-family: var(--mono); color: var(--green);  font-size: 0.62rem; }
+
+  /* ── Key risks callout ───────────────────────────────────── */
+  .risks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .risk-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid;
+    border-radius: 8px;
+    padding: 0.875rem 1rem;
+  }
+
+  .risk-card.warn  { border-left-color: var(--amber); }
+  .risk-card.crit  { border-left-color: var(--red); }
+  .risk-card.ok    { border-left-color: var(--green); }
+
+  .risk-card .rc-title { font-size: 0.72rem; font-weight: 600; color: var(--text); margin-bottom: 0.3rem; }
+  .risk-card .rc-body  { font-size: 0.65rem; color: var(--muted); line-height: 1.5; }
+  .risk-card .rc-code  { font-family: var(--mono); font-size: 0.6rem; color: var(--dim); margin-top: 0.35rem; display: block; }
+
+  /* ── Responsive ──────────────────────────────────────────── */
+  @media (max-width: 700px) {
+    .phase { grid-template-columns: 1fr; }
+    .phase-label { border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; gap: 0.5rem; align-items: center; }
+    .phase-nodes { flex-direction: column; align-items: flex-start; }
+    .arrow { transform: rotate(90deg); padding: 0.25rem 0.75rem; align-self: flex-start; padding-left: 50px; }
+    .sec-layer { grid-template-columns: 1fr; }
+    .sec-label { border-right: none; border-bottom: 3px solid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Page header -->
+  <header class="page-header">
+    <div>
+      <h1>CMMCReady — System Architecture</h1>
+      <p>User journey, security controls, and data schema — as built.</p>
+    </div>
+    <div class="doc-meta">
+      internal / founder review<br>
+      cmmc-tool-one.vercel.app<br>
+      Dec 2026
+    </div>
+  </header>
+
+
+  <!-- ── 1. User Journey ──────────────────────────────────── -->
+  <section class="section">
+    <div class="section-heading">User journey</div>
+
+    <div class="legend">
+      <div class="legend-item">
+        <div class="l-swatch" style="background:var(--surface);border-color:var(--border)"></div>
+        Internal page (Next.js)
+      </div>
+      <div class="legend-item">
+        <div class="l-swatch" style="background:var(--blue-bg);border-color:var(--blue-bd)"></div>
+        External service
+      </div>
+      <div class="legend-item">
+        <div class="l-swatch" style="background:var(--purple-bg);border-color:var(--purple-bd)"></div>
+        AI-powered step
+      </div>
+      <div class="legend-item">
+        <div class="l-swatch" style="background:var(--surface-2);border-color:var(--border);opacity:.6"></div>
+        Coming soon
+      </div>
+      <div class="legend-item"><span class="badge open">open</span> No auth required</div>
+      <div class="legend-item"><span class="badge auth">JWT</span> Supabase auth</div>
+      <div class="legend-item"><span class="badge svc">service role</span> Admin write</div>
+    </div>
+
+    <div class="phases">
+
+      <!-- Acquisition -->
+      <div class="phase">
+        <div class="phase-label">
+          <div class="ph-name">Acquisition</div>
+          <div class="ph-desc">No account needed</div>
+        </div>
+        <div class="phase-nodes">
+          <div class="node">
+            <span class="n-route">/</span>
+            <div class="n-title">Landing page</div>
+            <div class="n-desc">Hero, pricing preview, "Get My Free Score" CTA</div>
+            <div class="badges"><span class="badge open">open</span></div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <span class="n-route">/assessment</span>
+            <div class="n-title">Free assessment</div>
+            <div class="n-desc">13 questions, Level 1 or Level 2 path selected up front</div>
+            <div class="badges"><span class="badge open">open</span></div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <span class="n-route">/assessment/results</span>
+            <div class="n-title">Score + gaps</div>
+            <div class="n-desc">Estimated SPRS score, risk level, gap list, email capture</div>
+            <div class="badges"><span class="badge open">open</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conversion -->
+      <div class="phase">
+        <div class="phase-label">
+          <div class="ph-name">Conversion</div>
+          <div class="ph-desc">Account + payment</div>
+        </div>
+        <div class="phase-nodes">
+          <div class="node">
+            <span class="n-route">/signup → /login</span>
+            <div class="n-title">Account creation</div>
+            <div class="n-desc">Email + password. Confirmation email sent by Supabase Auth</div>
+            <div class="badges"><span class="badge open">open</span></div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <span class="n-route">/auth/callback</span>
+            <div class="n-title">Email confirmation</div>
+            <div class="n-desc">PKCE code exchange. Session created. Redirects to /dashboard</div>
+            <div class="badges"><span class="badge auth">PKCE</span></div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <span class="n-route">/pricing</span>
+            <div class="n-title">Plan selection</div>
+            <div class="n-desc">4 plans: L1 / L2 × Monthly / Annual</div>
+            <div class="badges"><span class="badge auth">JWT</span></div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node external">
+            <span class="n-route">stripe.com/checkout</span>
+            <div class="n-title">Stripe Checkout</div>
+            <div class="n-desc">Hosted by Stripe. userId + priceId passed in metadata</div>
+            <div class="badges"><span class="badge stripe">TLS</span><span class="badge stripe">PCI-DSS</span></div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <span class="n-route">/api/stripe/webhook</span>
+            <div class="n-title">Webhook handler</div>
+            <div class="n-desc">Verifies Stripe HMAC signature. Sets profiles.status = active and plan</div>
+            <div class="badges"><span class="badge stripe">sig verify</span><span class="badge svc">service role</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activation -->
+      <div class="phase">
+        <div class="phase-label">
+          <div class="ph-name">Activation</div>
+          <div class="ph-desc">Paid users only</div>
+        </div>
+        <div class="phase-nodes">
+          <div class="node">
+            <span class="n-route">/dashboard</span>
+            <div class="n-title">Dashboard</div>
+            <div class="n-desc">Score summary, tools grid, onboarding prompt if company not set</div>
+            <div class="badges"><span class="badge auth">JWT</span><span class="badge auth">status check</span></div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <span class="n-route">/onboarding</span>
+            <div class="n-title">Company setup</div>
+            <div class="n-desc">Company name, CUI types, employee count, IT environment. Optional — triggered by user or SSP click</div>
+            <div class="badges"><span class="badge auth">JWT</span><span class="badge svc">service role</span></div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <span class="n-route">/dashboard/full-assessment</span>
+            <div class="n-title">Full assessment</div>
+            <div class="n-desc">All 110 NIST 800-171 Rev 2 practices. Yes / Partial / No / N/A. Auto-saves each answer</div>
+            <div class="badges"><span class="badge auth">JWT</span><span class="badge auth">RLS</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div class="phase">
+        <div class="phase-label">
+          <div class="ph-name">Output</div>
+          <div class="ph-desc">Document generation</div>
+        </div>
+        <div class="phase-nodes">
+          <div class="node ai">
+            <span class="n-route">/api/generate/ssp</span>
+            <div class="n-title">SSP API route</div>
+            <div class="n-desc">Calls Claude Haiku with profile + assessment data. Generates 12 sections. Saves to ssps table</div>
+            <div class="badges"><span class="badge auth">JWT</span><span class="badge ai">Claude API</span><span class="badge svc">service role</span></div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <span class="n-route">/dashboard/ssp</span>
+            <div class="n-title">SSP viewer</div>
+            <div class="n-desc">Sidebar nav, section-by-section view, regenerate button, print to PDF</div>
+            <div class="badges"><span class="badge auth">JWT</span><span class="badge auth">RLS</span></div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node soon">
+            <span class="n-route">coming soon</span>
+            <div class="n-title">POA&M + Policies</div>
+            <div class="n-desc">AI-generated remediation plan from No/Partial answers. 14 NIST 800-171 policy templates</div>
+            <div class="badges"><span class="badge ai">Claude API</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ── 2. Security Architecture ─────────────────────────── -->
+  <section class="section">
+    <div class="section-heading">Security architecture — defense in depth</div>
+
+    <div class="sec-stack">
+
+      <div class="sec-layer layer-edge">
+        <div class="sec-label">
+          <div class="sl-name">Edge + Auth</div>
+          <div class="sl-sub">first contact</div>
+        </div>
+        <div class="sec-items">
+          <div class="sec-item">
+            <div class="si-title">Supabase Auth — JWT tokens</div>
+            <div class="si-code">Every authenticated request carries a signed JWT.
+Server pages call createClient() and verify the
+token before rendering any protected content.</div>
+          </div>
+          <div class="sec-item">
+            <div class="si-title">PKCE email confirmation flow</div>
+            <div class="si-code">Email link → /auth/callback?code=...
+supabase.auth.exchangeCodeForSession(code)
+Session only created after valid code exchange.</div>
+          </div>
+          <div class="sec-item">
+            <div class="si-title">No page caching on auth routes</div>
+            <div class="si-code">export const dynamic = 'force-dynamic'
+Applied to /dashboard, /dashboard/ssp,
+/dashboard/full-assessment, and all API routes.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-layer layer-api">
+        <div class="sec-label">
+          <div class="sl-name">API Routes</div>
+          <div class="sl-sub">server-side logic</div>
+        </div>
+        <div class="sec-items">
+          <div class="sec-item">
+            <div class="si-title">Auth check at top of every route</div>
+            <div class="si-code">const { data: { user } } = await supabase.auth.getUser()
+if (!user) return 401
+
+Applies to: /api/generate/ssp, /api/onboarding,
+/api/practice-response</div>
+          </div>
+          <div class="sec-item">
+            <div class="si-title">Stripe webhook HMAC verification</div>
+            <div class="si-code">stripe.webhooks.constructEvent(
+  rawBody, sig, process.env.STRIPE_WEBHOOK_SECRET
+)
+Rejects any request without valid Stripe signature.</div>
+          </div>
+          <div class="sec-item">
+            <div class="si-title">Service role key — server only</div>
+            <div class="si-code">SUPABASE_SERVICE_ROLE_KEY
+Never referenced in client components.
+Only imported in /api/* routes and server pages.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-layer layer-db">
+        <div class="sec-label">
+          <div class="sl-name">Database</div>
+          <div class="sl-sub">Supabase / Postgres</div>
+        </div>
+        <div class="sec-items">
+          <div class="sec-item">
+            <div class="si-title">Row Level Security on every table</div>
+            <div class="si-code">profiles          → auth.uid() = user_id
+ssps              → auth.uid() = user_id
+practice_responses → auth.uid() = user_id
+assessments       → service role only
+
+Even if the anon key were leaked, users cannot
+read or write each other's rows.</div>
+          </div>
+          <div class="sec-item">
+            <div class="si-title">Subscription gate in app logic</div>
+            <div class="si-code">if (!profile || profile.status !== 'active')
+  redirect('/pricing')
+
+Checked server-side on every dashboard route
+before any paid content is rendered or fetched.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-layer layer-storage">
+        <div class="sec-label">
+          <div class="sl-name">Storage</div>
+          <div class="sl-sub">evidence files</div>
+        </div>
+        <div class="sec-items">
+          <div class="sec-item">
+            <div class="si-title">Private bucket — no public URLs</div>
+            <div class="si-code">evidence bucket: public = false
+getPublicUrl() is NOT used anywhere.
+Files are inaccessible without a signed URL.</div>
+          </div>
+          <div class="sec-item">
+            <div class="si-title">Path-based RLS on storage objects</div>
+            <div class="si-code">auth.uid()::text = (storage.foldername(name))[1]
+
+Upload path: {user_id}/{practice_id}/evidence.ext
+Users can only read/write their own folder.</div>
+          </div>
+          <div class="sec-item">
+            <div class="si-title">Signed URLs — 60 second expiry</div>
+            <div class="si-code">supabase.storage
+  .from('evidence')
+  .createSignedUrl(path, 60)
+
+Generated on-demand when user clicks View.
+Link expires after 60 seconds.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-layer layer-external">
+        <div class="sec-label">
+          <div class="sl-name">External APIs</div>
+          <div class="sl-sub">third-party keys</div>
+        </div>
+        <div class="sec-items">
+          <div class="sec-item">
+            <div class="si-title">Anthropic — server-side only</div>
+            <div class="si-code">ANTHROPIC_API_KEY
+Only referenced in /api/generate/ssp.
+Never bundled into client-side JavaScript.</div>
+          </div>
+          <div class="sec-item">
+            <div class="si-title">Stripe — currently test mode</div>
+            <div class="si-code">sk_test_ / pk_test_ in .env.local
+⚠ Switch to sk_live_ / pk_live_ before launch.
+Webhook secret: whsec_... verified on every call.</div>
+          </div>
+          <div class="sec-item">
+            <div class="si-title">Supabase anon key — intentionally public</div>
+            <div class="si-code">NEXT_PUBLIC_SUPABASE_ANON_KEY
+Safe to expose — RLS enforces all data access.
+Service role key is kept server-side only.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ── 3. Database Schema ────────────────────────────────── -->
+  <section class="section">
+    <div class="section-heading">Database schema</div>
+    <div class="schema-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Table</th>
+            <th>Key columns</th>
+            <th>Written by</th>
+            <th>RLS policy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="t-name">profiles</span></td>
+            <td><span class="t-cols">user_id, plan, status, stripe_subscription_id,<br>company_name, cui_types[], employee_count, it_environment</span></td>
+            <td>Stripe webhook (service role)<br>+ /api/onboarding</td>
+            <td><span class="t-policy">auth.uid() = user_id</span></td>
+          </tr>
+          <tr>
+            <td><span class="t-name">assessments</span></td>
+            <td><span class="t-cols">email, sprs_score, risk_level,<br>practices_at_risk, answers (jsonb), created_at</span></td>
+            <td>/api/save-assessment<br>(no auth required — free tool)</td>
+            <td><span class="t-policy">service role only</span></td>
+          </tr>
+          <tr>
+            <td><span class="t-name">ssps</span></td>
+            <td><span class="t-cols">user_id, company_name,<br>sections (jsonb), sprs_score, risk_level, created_at</span></td>
+            <td>/api/generate/ssp<br>(service role, auth verified first)</td>
+            <td><span class="t-policy">auth.uid() = user_id</span></td>
+          </tr>
+          <tr>
+            <td><span class="t-name">practice_responses</span></td>
+            <td><span class="t-cols">user_id, practice_id, status,<br>evidence_url (storage path), notes, updated_at</span></td>
+            <td>/api/practice-response<br>(service role, auth verified first)</td>
+            <td><span class="t-policy">auth.uid() = user_id</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+
+  <!-- ── 4. Open issues ────────────────────────────────────── -->
+  <section class="section">
+    <div class="section-heading">Open issues before production launch</div>
+    <div class="risks">
+
+      <div class="risk-card crit">
+        <div class="rc-title">Switch Stripe to live mode</div>
+        <div class="rc-body">Currently running on test keys. No real payments will process.</div>
+        <span class="rc-code">sk_test_ → sk_live_<br>pk_test_ → pk_live_<br>Update STRIPE_WEBHOOK_SECRET for live endpoint</span>
+      </div>
+
+      <div class="risk-card warn">
+        <div class="rc-title">Replace Calendly placeholder</div>
+        <div class="rc-body">The "Book a 15-min call" link in the hero points to a placeholder URL.</div>
+        <span class="rc-code">app/page.tsx — href="https://calendly.com/cmmcready"</span>
+      </div>
+
+      <div class="risk-card warn">
+        <div class="rc-title">SSP generator uses quick-assessment data</div>
+        <div class="rc-body">The SSP pulls from the 13-question assessment. Once the full 110-practice assessment is complete, the SSP generator should prefer that data for a more accurate document.</div>
+        <span class="rc-code">/api/generate/ssp → fetch from practice_responses</span>
+      </div>
+
+      <div class="risk-card ok">
+        <div class="rc-title">Auth flow is complete</div>
+        <div class="rc-body">Signup → email confirmation → PKCE callback → dashboard redirect all verified and working.</div>
+        <span class="rc-code">/auth/callback → exchangeCodeForSession ✓</span>
+      </div>
+
+      <div class="risk-card ok">
+        <div class="rc-title">Storage is private with RLS</div>
+        <div class="rc-body">Evidence bucket is private, path-based RLS in place, signed URLs expire in 60 seconds.</div>
+        <span class="rc-code">evidence bucket: public = false ✓<br>Signed URL expiry: 60s ✓</span>
+      </div>
+
+      <div class="risk-card warn">
+        <div class="rc-title">No rate limiting on AI route</div>
+        <div class="rc-body">The SSP generator has no per-user rate limit. A user could spam /api/generate/ssp and run up Anthropic API costs.</div>
+        <span class="rc-code">Add: check last SSP created_at before generating<br>Enforce: minimum 1 hour between regenerations</span>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
